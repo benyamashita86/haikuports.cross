@@ -1,0 +1,81 @@
+diff --git a/bfd/config.bfd b/bfd/config.bfd
+index bdee539..036a8b2 100644
+--- a/bfd/config.bfd
++++ b/bfd/config.bfd
+@@ -1151,6 +1151,11 @@ case "${targ}" in
+     targ_selvecs="powerpc_elf64_vec powerpc_elf32_vec powerpc_elf32_fbsd_vec powerpc_elf32_le_vec rs6000_xcoff_vec rs6000_xcoff64_vec rs6000_xcoff64_aix_vec"
+     want64=true
+     ;;
++  powerpc64le-*-haiku*)
++    targ_defvec=powerpc_elf64_le_vec
++    targ_selvecs="powerpc_elf64_vec powerpc_elf32_le_vec powerpc_elf32_vec rs6000_xcoff_vec rs6000_xcoff64_vec rs6000_xcoff64_aix_vec"
++    want64=true
++    ;;
+   powerpc64-*-elf* | powerpc-*-elf64* | powerpc64-*-linux* | \
+   powerpc64-*-*bsd*)
+     targ_defvec=powerpc_elf64_vec
+diff --git a/ld/Makefile.am b/ld/Makefile.am
+index c3adbb0..b106e90 100644
+--- a/ld/Makefile.am
++++ b/ld/Makefile.am
+@@ -443,6 +443,7 @@ ALL_64_EMULATION_SOURCES = \
+ 	eelf64loongarch.c \
+ 	eelf64lppc.c \
+ 	eelf64lppc_fbsd.c \
++	eelf64lppchaiku.c \
+ 	eelf64lriscv.c \
+ 	eelf64lriscv_lp64.c \
+ 	eelf64lriscv_lp64f.c \
+diff --git a/ld/Makefile.in b/ld/Makefile.in
+index d1a5602..7376e14 100644
+--- a/ld/Makefile.in
++++ b/ld/Makefile.in
+@@ -942,6 +942,7 @@ ALL_64_EMULATION_SOURCES = \
+ 	eelf64hppa.c \
+ 	eelf64loongarch.c \
+ 	eelf64lppc.c \
++	eelf64lppchaiku.c \
+ 	eelf64lppc_fbsd.c \
+ 	eelf64lriscv.c \
+ 	eelf64lriscv_lp64.c \
+@@ -1445,6 +1446,7 @@ distclean-compile:
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64hppa.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64loongarch.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lppc.Po@am__quote@
++@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lppchaiku.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lppc_fbsd.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lriscv.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lriscv_lp64.Po@am__quote@
+@@ -2653,6 +2655,7 @@ $(ALL_EMULATION_SOURCES) $(ALL_64_EMULATION_SOURCES): $(GEN_DEPENDS)
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64btsmip_fbsd.Pc@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64hppa.Pc@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lppc.Pc@am__quote@
++@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lppchaiku.Pc@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lppc_fbsd.Pc@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64loongarch.Pc@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eelf64lriscv.Pc@am__quote@
+diff --git a/ld/configure.tgt b/ld/configure.tgt
+index c62b958..73e4470 100644
+--- a/ld/configure.tgt
++++ b/ld/configure.tgt
+@@ -795,6 +795,9 @@ powerpc-*-beos*)	targ_emul=aixppc
+ 			;;
+ powerpc-*-haiku*)	targ_emul=elf32ppchaiku
+ 			;;
++powerpc64le-*-haiku*)	targ_emul=elf64lppchaiku
++			targ_extra_emuls="elf64lppc"
++			;;
+ powerpc-*-windiss*)	targ_emul=elf32ppcwindiss
+ 			;;
+ pru*-*-*)		targ_emul=pruelf
+diff --git a/ld/emulparams/elf64lppchaiku.sh b/ld/emulparams/elf64lppchaiku.sh
+new file mode 100644
+index 0000000..d34d27e
+--- /dev/null
++++ b/ld/emulparams/elf64lppchaiku.sh
+@@ -0,0 +1,5 @@
++source_sh ${srcdir}/emulparams/elf64lppc.sh
++source_sh ${srcdir}/emulparams/elf_haiku.sh
++TEXT_START_ADDR=0x200000
++GENERATE_SHLIB_SCRIPT=yes
++LIBPATH_SUFFIX=

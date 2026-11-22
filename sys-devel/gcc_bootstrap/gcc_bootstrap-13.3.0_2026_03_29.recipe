@@ -11,7 +11,8 @@ srcGitRev="850b24947d5c95b68d2dc6c75844fd7acc462941"
 SOURCE_URI="https://github.com/haiku/buildtools/archive/$srcGitRev.tar.gz"
 CHECKSUM_SHA256="71c41c74342e38113b46df8a9876b259da4305069fecac3731c801cc1fd49332"
 
-PATCHES="gcc-13.3.0_2026_03_29.patchset"
+PATCHES="gcc-13.3.0_2026_03_29.patchset
+	gcc-13.3.0-ppc64le.patch"
 
 SOURCE_DIR="buildtools-$srcGitRev/gcc"
 
@@ -178,6 +179,15 @@ BUILD()
 		additionalConfigureFlags+=" --disable-multilib"
 		additionalConfigureFlags+=" --with-arch=rv64gc"
 	fi
+	local kernelLibgccArgs=
+	if [ $effectiveTargetArchitecture == ppc64le ]; then
+		additionalConfigureFlags+=" --disable-multilib --with-cpu=power9"
+
+		# The kernel and the boot loader leave the vector registers alone,
+		# which rules out the 128 bit long double of userland.
+		kernelCcFlags="$kernelCcFlags -mno-altivec -mno-vsx -mlong-double-64"
+		kernelLibgccArgs="fp128_softfp_funcs= fp128_ppc_funcs="
+	fi
 	if [ $effectiveTargetArchitecture == powerpc ]; then
 		# TODO: Disable building wtih TLS support for ARM until implemented
 		additionalConfigureFlags+=" --disable-tls"
@@ -217,7 +227,7 @@ BUILD()
 	mv libgcc.a libgcc_eh.a libgcc_s* libgcov* saved/
 	make clean
 	ln -sfn "$sourceDir/libgcc/gthr-single.h" gthr-default.h
-	make $jobArgs CFLAGS="-ffreestanding -O2 $kernelCcFlags" CXXFLAGS="-ffreestanding -O2 $kernelCcFlags"
+	make $jobArgs $kernelLibgccArgs CFLAGS="-ffreestanding -O2 $kernelCcFlags" CXXFLAGS="-ffreestanding -O2 $kernelCcFlags"
 	mv libgcc.a libgcc-kernel.a
 	mv libgcc_eh.a libgcc_eh-kernel.a
 	ln -sfn "$sourceDir/libgcc/gthr-posix.h" gthr-default.h
@@ -252,6 +262,9 @@ BUILD()
 	## BOOTLOADER libgcc + libsupc++
 
 	local bootCcFlags="-nostartfiles "
+	if [ $effectiveTargetArchitecture == ppc64le ]; then
+		bootCcFlags+="-mno-altivec -mno-vsx -mlong-double-64";
+	fi
 	if [ $effectiveTargetArchitecture == arm ]; then
 		# EFI arm (32-bit) requires software fp
 		bootCcFlags+="-mfloat-abi=soft -fshort-wchar";
@@ -265,7 +278,7 @@ BUILD()
 	mv libgcc.a libgcc_eh.a libgcc_s* libgcov* libgcc-kernel.a libgcc_eh-kernel.a saved/
 	make clean
 	ln -sfn "$sourceDir/libgcc/gthr-single.h" gthr-default.h
-	make $jobArgs CFLAGS="-ffreestanding -O2 $bootCcFlags" CXXFLAGS="-ffreestanding -O2 $bootCcFlags"
+	make $jobArgs $kernelLibgccArgs CFLAGS="-ffreestanding -O2 $bootCcFlags" CXXFLAGS="-ffreestanding -O2 $bootCcFlags"
 	mv libgcc.a libgcc-boot.a
 	mv libgcc_eh.a libgcc_eh-boot.a
 	ln -sfn "$sourceDir/libgcc/gthr-posix.h" gthr-default.h

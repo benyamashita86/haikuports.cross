@@ -1,0 +1,13 @@
+diff --git a/configure.host b/configure.host
+index 4cc69be..ef25167 100644
+--- a/configure.host
++++ b/configure.host
+@@ -224,7 +224,7 @@ case "${host}" in
+ 	TARGET=POWERPC_FREEBSD; TARGETDIR=powerpc
+ 	CFLAGS="$CFLAGS -D__NO_FPRS__"
+ 	;;
+-  powerpc64-*-freebsd* | powerpc64le-*-freebsd*)
++  powerpc64-*-freebsd* | powerpc64le-*-freebsd* | powerpc64le-*-haiku*)
+ 	TARGET=POWERPC; TARGETDIR=powerpc
+ 	;;
+   powerpc*-*-rtems*)

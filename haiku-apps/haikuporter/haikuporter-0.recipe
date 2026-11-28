@@ -21,7 +21,7 @@ PROVIDES="
 	cmd:haikuporter = $portVersion
 	"
 REQUIRES="
-	cmd:python
+	cmd:python3
 	"
 BUILD_REQUIRES="
 	"

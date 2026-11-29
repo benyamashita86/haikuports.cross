@@ -4,10 +4,10 @@ Haikuporter allows you to build ports (and native) applications for the Haiku \
 operating system into installable packages.
 "
 HOMEPAGE="https://github.com/haikuports/haikuporter"
-srcRev="ebf0598d535d66a086e01815ed4d5fc402cb3029"
-SOURCE_URI="https://github.com/haikuports/haikuporter/archive/$srcRev.tar.gz"
+srcRev="776533ac4b6e05bf8a848e92f844e507e885f077"
+SOURCE_URI="https://github.com/benyamashita86/haikuporter/archive/$srcRev.tar.gz"
 SOURCE_FILENAME="haikuporter-$srcRev.tar.gz"
-CHECKSUM_SHA256="05026066424e49235975f1008997d57268081a661c2f11e5bb4a15d2a364fad7"
+CHECKSUM_SHA256="c4f3fe818eba721915d070b4d24cfed2a69623f02d4461dd7dc690adcf745534"
 LICENSE="MIT"
 COPYRIGHT="2007-2013 Brecht Machiels et al"
 REVISION="1"

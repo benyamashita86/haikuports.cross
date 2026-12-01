@@ -43,7 +43,11 @@ BUILD_PREREQUIRES="
 
 BUILD()
 {
-	runConfigure ./configure \
+	# bash measures how much a pipe holds by running a test program, which
+	# in a cross build tells it about the build machine. It then puts here
+	# documents of up to that size into a pipe before anything reads from
+	# it, and hangs if the pipes of Haiku are smaller.
+	CFLAGS="-O2 -DHEREDOC_PIPESIZE=4096" runConfigure ./configure \
 		--without-bash-malloc --build=$buildMachineTriple --host=$targetMachineTriple
 	# plural needs a later timestamp per http://savannah.gnu.org/support/?109469
 	# since it doesn't work with bison 3.0
